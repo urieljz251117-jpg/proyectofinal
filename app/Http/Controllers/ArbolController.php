@@ -3,21 +3,39 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Arbol;
 
 class ArbolController extends Controller
 {
     public function index()
     {
-        $arboles = Arbol::latest()->get();
-        $total = Arbol::sum('cantidad');
+        // Datos de ejemplo, sin utilizar MySQL
+        $arboles = [
+            (object) [
+                'nombre' => 'Caoba',
+                'cantidad' => 10,
+                'ubicacion' => 'CBTA 35',
+                'fecha' => '2026-11-20',
+                'descripcion' => 'Plantación de árboles para mejorar las áreas verdes.',
+                'foto' => null
+            ],
+            (object) [
+                'nombre' => 'Cedro',
+                'cantidad' => 15,
+                'ubicacion' => 'Jardín escolar',
+                'fecha' => '2026-11-22',
+                'descripcion' => 'Actividad de reforestación escolar.',
+                'foto' => null
+            ]
+        ];
+
+        $total = collect($arboles)->sum('cantidad');
 
         return view('inicio', compact('arboles', 'total'));
     }
 
     public function store(Request $request)
     {
-        $datos = $request->validate([
+        $request->validate([
             'nombre' => 'required|string|max:100',
             'cantidad' => 'required|integer|min:1',
             'ubicacion' => 'required|string|max:150',
@@ -26,14 +44,7 @@ class ArbolController extends Controller
             'foto' => 'nullable|image|max:2048'
         ]);
 
-        if ($request->hasFile('foto')) {
-            $datos['foto'] = $request->file('foto')
-                ->store('reforestacion', 'public');
-        }
-
-        Arbol::create($datos);
-
         return redirect('/')
-            ->with('success', '¡Registro guardado correctamente!');
+            ->with('success', 'Formulario recibido. Esta versión de demostración no guarda registros permanentemente.');
     }
 }
